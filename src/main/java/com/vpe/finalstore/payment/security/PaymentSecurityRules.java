@@ -22,7 +22,8 @@ public class PaymentSecurityRules implements SecurityRules {
             .requestMatchers(HttpMethod.GET, "/api/payments/*").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/payments/verify/*").authenticated()
 
-            .requestMatchers(HttpMethod.GET, "/api/customer-payment-methods").authenticated();
+            .requestMatchers(HttpMethod.GET, "/api/customer-payment-methods").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/customer-payment-methods/*").authenticated();
 
     }
 }
