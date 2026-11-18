@@ -42,10 +42,16 @@ public class CustomerPaymentMethodController {
         return ResponseEntity.ok(customerPaymentMethodService.createSetupIntent());
     }
 
-    @PostMapping("/save-payment-method")
+    @PostMapping
     public ResponseEntity<Void> savePaymentMethod(@RequestBody CustomerPaymentMethodCreateDto body) {
         customerPaymentMethodService.createPaymentMethod(body.getSetupIntentId());
 
         return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{methodId}")
+    public ResponseEntity<Void> deletePaymentMethod(@PathVariable Integer methodId) {
+        customerPaymentMethodService.deletePaymentMethod(methodId);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -22,6 +22,7 @@ import com.vpe.finalstore.payment.repositories.CustomerPaymentMethodRepository;
 import com.vpe.finalstore.payment.repositories.PaymentMethodRepository;
 import com.vpe.finalstore.users.entities.User;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -98,6 +99,29 @@ public class CustomerPaymentMethodService {
         } catch (StripeException e) {
             log.error("Error creating customer payment method", e);
             throw new RuntimeException("Unable to save payment method", e);
+        }
+    }
+
+    @Transactional
+    public void deletePaymentMethod(Integer methodId) {
+        var user = authService.getCurrentUser();
+
+        CustomerPaymentMethod paymentMethod = customerPaymentMethodRepository
+            .findByMethodIdAndCustomer_CustomerId(methodId, user.getCustomer().getCustomerId())
+            .orElseThrow(() ->
+                new EntityNotFoundException("Payment method not found")
+            );
+
+        try {
+            var stripePaymentMethod = PaymentMethod.retrieve(paymentMethod.getStripeMethodId());
+
+            stripePaymentMethod.detach();
+
+            customerPaymentMethodRepository.delete(paymentMethod);
+
+        } catch (StripeException e) {
+            log.error("Failed to detach payment method from Stripe", e);
+            throw new RuntimeException("Unable to delete payment method", e);
         }
     }
 
