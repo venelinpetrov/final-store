@@ -243,18 +243,18 @@ public class PaymentService {
                 var existingPaymentMethod = customerPaymentMethodRepository
                     .findByStripeMethodId(stripePaymentMethod.getId());
 
-                if (existingPaymentMethod.isEmpty()) {
-                    var customerPaymentMethod = saveCustomerPaymentMethod(
-                        customer.getCustomerId(),
-                        stripePaymentMethod
-                    );
-                    payment.setCustomerPaymentMethod(customerPaymentMethod);
+                var customerPaymentMethod = existingPaymentMethod.orElseGet(() -> saveCustomerPaymentMethod(
+                    customer.getCustomerId(),
+                    stripePaymentMethod)
+                );
 
-                    log.info("Saved new payment method: {} ending in {} for customer {}",
-                        customerPaymentMethod.getCardBrand(),
-                        customerPaymentMethod.getLast4(),
-                        customer.getCustomerId());
-                }
+                payment.setCustomerPaymentMethod(customerPaymentMethod);
+
+                log.info("Saved new payment method: {} ending in {} for customer {}",
+                    customerPaymentMethod.getCardBrand(),
+                    customerPaymentMethod.getLast4(),
+                    customer.getCustomerId()
+                );
 
                 // Map Stripe payment method type to our PaymentMethod entity (for reporting)
                 var ourPaymentMethod = mapStripePaymentMethodToOurs(stripePaymentMethod);
